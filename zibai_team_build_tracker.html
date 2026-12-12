@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist Build Tim Zibai</title>
+
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v4 Browser CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind v4 Design Tokens -->
+  <style type="text/tailwindcss">
+    @theme {
+      --color-canvas: #F4EAE0;
+      --color-surface: #FBF7F2;
+      --color-surface-elevated: #F6EFE6;
+      --color-primary: #A95C2B;
+      --color-primary-hover: #8E4A1F;
+      --color-on-primary: #FBF7F2;
+      --color-caramel: #C88A55;
+      --color-text-primary: #2A1A10;
+      --color-text-muted: #6E5646;
+      --color-border-hairline: #E2D3C1;
+      --color-success: #4A6B53;
+      --color-success-tint: #E8EFEA;
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+
+  <style>
+    body {
+      background-color: #F4EAE0;
+      color: #2A1A10;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EAE0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C3AE;
+      border-radius: 9999px;
+    }
+
+    .task-card {
+      box-shadow: 0 2px 8px rgba(42, 26, 16, 0.04);
+      transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 150ms ease-out, opacity 180ms ease-out;
+    }
+
+    .task-card:active {
+      transform: scale(0.992);
+    }
+
+    .checkbox-box {
+      transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-[#A95C2B]/20 selection:text-[#2A1A10] py-4 px-3 sm:py-8 sm:px-6">
+
+  <div class="max-w-2xl mx-auto">
+
+    <!-- Header & Progress Container (Radius: 24px) -->
+    <header class="bg-[var(--color-surface)] border border-[var(--color-border-hairline)] rounded-[24px] p-5 sm:p-6 shadow-[0_2px_8px_rgba(42,26,16,0.04)]">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="font-[var(--font-display)] text-2xl sm:text-[28px] font-bold tracking-[-0.02em] leading-[1.2] text-[var(--color-text-primary)]">
+            Checklist Build Tim Zibai
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--color-text-muted)] mt-1.5 leading-[1.5]">
+            Urutan belanja resin biar nggak nyasar: Zibai, Linnea, Columbina, Illuga.
+          </p>
+        </div>
+
+        <div class="w-10 h-10 rounded-[12px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-hairline)] flex items-center justify-center shrink-0 text-[var(--color-primary)]">
+          <i data-lucide="list-checks" class="w-5 h-5 stroke-[2]"></i>
+        </div>
+      </div>
+
+      <!-- Progress Card (Nested Radius: 16px) -->
+      <section aria-label="Ringkasan Progres" class="mt-5 rounded-[16px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-hairline)] p-4">
+        <div class="flex items-end justify-between gap-3 mb-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] block">
+              Status Selesai
+            </span>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <span id="progressPercent" class="font-[var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tabular-nums leading-none">
+                0%
+              </span>
+              <span id="progressCount" class="text-xs sm:text-sm font-medium text-[var(--color-text-muted)] tabular-nums">
+                0 dari 23 beres
+              </span>
+            </div>
+          </div>
+
+          <!-- Two-Click Inline Reset Pill Button (Min 44x44px touch target) -->
+          <button
+            id="resetBtn"
+            type="button"
+            class="min-h-[44px] px-4 rounded-full border border-[var(--color-border-hairline)] bg-[var(--color-surface)] hover:bg-[#EFE4D6] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition duration-150 ease-out cursor-pointer shrink-0"
+          >
+            <i id="resetIcon" data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span id="resetLabel">Reset centang</span>
+          </button>
+        </div>
+
+        <!-- Terracotta Progress Track -->
+        <div class="w-full h-3 rounded-full bg-[#EADCCB] border border-[var(--color-border-hairline)] overflow-hidden p-0.5">
+          <div
+            id="progressBarFill"
+            class="h-full rounded-full bg-[var(--color-primary)] transition-all duration-200 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </section>
+    </header>
+
+    <!-- Filter & Toggle Controls -->
+    <section aria-label="Filter Karakter" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <!-- Character Filter Pills -->
+      <div id="characterFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Hide Completed Toggle Pill (Min 44x44px) -->
+      <button
+        id="hideCompletedBtn"
+        type="button"
+        aria-pressed="false"
+        class="min-h-[44px] px-4 rounded-full border border-[var(--color-border-hairline)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] text-xs font-semibold inline-flex items-center justify-center gap-2 transition duration-150 ease-out cursor-pointer shrink-0 self-start sm:self-auto"
+      >
+        <i id="hideCompletedIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+        <span id="hideCompletedLabel">Sembunyikan yang beres</span>
+      </button>
+    </section>
+
+    <!-- Checklist Cards Stack -->
+    <main class="mt-3">
+      <div id="taskListContainer" class="flex flex-col gap-2.5">
+        <!-- 23 Priority Items rendered by JS -->
+      </div>
+
+      <!-- Empty State when all filtered items are done -->
+      <div id="emptyStateBox" class="hidden rounded-[16px] bg-[var(--color-surface)] border border-[var(--color-border-hairline)] py-10 px-5 text-center shadow-[0_2px_8px_rgba(42,26,16,0.04)]">
+        <div class="w-11 h-11 rounded-[12px] bg-[var(--color-success-tint)] border border-[var(--color-success)]/25 flex items-center justify-center mx-auto text-[var(--color-success)] mb-3">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+        <h2 class="text-base font-bold text-[var(--color-text-primary)]">
+          Semua langkah di filter ini sudah dicentang
+        </h2>
+        <p class="text-xs sm:text-sm text-[var(--color-text-muted)] mt-1 max-w-sm mx-auto leading-[1.5]">
+          Matikan tombol sembunyikan atau pindah ke karakter lain buat lihat sisa daftar upgrade.
+        </p>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 pb-4 text-center">
+      <p class="text-xs text-[var(--color-text-muted)]">
+        Progres otomatis kesimpan di browser perangkat ini.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    const TASKS = [
+      {
+        id: 1,
+        char: 'Zibai',
+        title: 'Weapon: Splendor of Tranquil Waters ke Lv. 90',
+        note: 'Paling hemat resin; CRIT DMG loncat dari sekitar 57% (Lv. 60) ke 88,2% penuh.'
+      },
+      {
+        id: 2,
+        char: 'Zibai',
+        title: 'Level Karakter ke 80/90',
+        note: 'Naikin Base DEF dan buka ascension terakhir buat skala Lunar-Crystallize.'
+      },
+      {
+        id: 3,
+        char: 'Zibai',
+        title: 'Level Karakter ke 90/90',
+        note: 'Reaksi Lunar-Crystallize ngitung level karakter langsung, jadi mentokin sampai 90.'
+      },
+      {
+        id: 4,
+        char: 'Linnea',
+        title: 'Level Karakter ke 70/80',
+        note: 'Baru Lv. 20; kejar 70/80 dulu biar semua pasif kebuka dan heal-nya nahan tim pas farming.'
+      },
+      {
+        id: 5,
+        char: 'Zibai',
+        title: 'Talent: Elemental Skill (E) ke Lv. 8–9',
+        note: 'Sumber damage utama Zibai ada di sini. Normal Attack biarin Lv. 1–6 aja.'
+      },
+      {
+        id: 6,
+        char: 'Zibai',
+        title: 'Talent: Elemental Burst (Q) ke Lv. 8',
+        note: 'Nambah burst damage per rotasi setelah Skill kelar dinaikin.'
+      },
+      {
+        id: 7,
+        char: 'Illuga',
+        title: 'Level Karakter ke 70/80',
+        note: 'Dari Lv. 50 ke 70/80 murah resin-nya dan langsung buka pasif A4 (+5% CR dan +10% CDMG Geo).'
+      },
+      {
+        id: 8,
+        char: 'Illuga',
+        title: 'Weapon: Favonius Lance ke Lv. 80–90',
+        note: 'Biar Energy Recharge tembus 170–180% dan partikel putihnya lancar ngisi Burst satu tim.'
+      },
+      {
+        id: 9,
+        char: 'Columbina',
+        title: 'Weapon: Prototype Amber / Favonius Codex ke Lv. 80–90',
+        note: 'Prototype Amber nambah HP% plus bantu energi; pindah ke Favonius kalau rotasi masih seret.'
+      },
+      {
+        id: 10,
+        char: 'Linnea',
+        title: 'Weapon: Slingshot R5 / Favonius Warbow ke Lv. 80–90',
+        note: 'Slingshot R5 ngasih CRIT Rate tinggi buat sub-DPS, atau pakai Favonius kalau butuh baterai ekstra.'
+      },
+      {
+        id: 11,
+        char: 'Linnea',
+        title: 'Level Karakter ke 80/90',
+        note: 'Base DEF naik lagi supaya buff tim dan heal Lumi makin tebal.'
+      },
+      {
+        id: 12,
+        char: 'Columbina',
+        title: 'Level Karakter ke 80/90',
+        note: 'Sekarang masih Lv. 80; naikin ke 80/90 buat nambah Base HP karena damage-nya ikut Max HP.'
+      },
+      {
+        id: 13,
+        char: 'Illuga',
+        title: 'Level Karakter ke 80/80',
+        note: 'Cukup berhenti di 80/80 karena perannya murni buffer EM dan tidak butuh scaling level 90.'
+      },
+      {
+        id: 14,
+        char: 'Linnea',
+        title: 'Talent: Elemental Skill (E) ke Lv. 8',
+        note: 'Naikin damage off-field Lumi; Normal Attack biarin Lv. 1.'
+      },
+      {
+        id: 15,
+        char: 'Linnea',
+        title: 'Talent: Elemental Burst (Q) ke Lv. 8',
+        note: 'Memperbesar kapasitas team-wide heal dan pemulihan HP karakter aktif.'
+      },
+      {
+        id: 16,
+        char: 'Columbina',
+        title: 'Talent: Elemental Skill (E) ke Lv. 8',
+        note: 'Nambah damage Hydro off-field selama rotasi Lunar-Crystallize jalan.'
+      },
+      {
+        id: 17,
+        char: 'Columbina',
+        title: 'Talent: Elemental Burst (Q) ke Lv. 8',
+        note: 'Upgrade burst damage pendukung tanpa perlu nyentuh Normal Attack.'
+      },
+      {
+        id: 18,
+        char: 'Illuga',
+        title: 'Talent: Elemental Burst (Q) ke Lv. 8',
+        note: 'Prioritas talent utama Illuga buat ngedongkrak buff Lunar-Crystallize ke Zibai.'
+      },
+      {
+        id: 19,
+        char: 'Illuga',
+        title: 'Talent: Elemental Skill (E) ke Lv. 6–8',
+        note: 'Cukup Lv. 6 dulu kalau buku talent lagi mepet.'
+      },
+      {
+        id: 20,
+        char: 'Illuga',
+        title: "Artifact: 4pc Silken Moon's Serenade (+20 Main Stat)",
+        note: 'Cari main stat ER% atau EM di Sands, lalu EM di Goblet dan Circlet. Substat CRIT skip aja.'
+      },
+      {
+        id: 21,
+        char: 'Zibai',
+        title: "Artifact: 4pc Night of the Sky's Unveiling (Poles Substat)",
+        note: 'CR layar 50% udah jadi 85% pas combat dari set dan pasif Illuga, jadi fokus kejar CRIT DMG dan DEF%.'
+      },
+      {
+        id: 22,
+        char: 'Columbina',
+        title: 'Artifact: 4pc Aubade of Morningstar and Moon (+20)',
+        note: 'Ganti set gado-gado lama pakai HP% atau ER% Sands, HP% Goblet, dan Circlet CRIT.'
+      },
+      {
+        id: 23,
+        char: 'Linnea',
+        title: 'Artifact: 4pc Aubade of Morningstar and Moon (+20)',
+        note: 'Satu domain sama Zibai, jadi ambil sisa piece DEF% dan CRIT yang jatuh pas lagi farming.'
+      }
+    ];
+
+    const STORAGE_KEY = 'zibai_tracker_v3';
+    const CHAR_FILTERS = ['Semua', 'Zibai', 'Linnea', 'Columbina', 'Illuga'];
+
+    // Subtle distinct warm tint per character
+    const CHAR_BADGE_STYLES = {
+      Zibai: {
+        dot: 'bg-[#C88A55]',
+        pill: 'bg-[#F5E7D6] text-[#7D4B1E] border-[#E4CEB4]'
+      },
+      Linnea: {
+        dot: 'bg-[#5B7553]',
+        pill: 'bg-[#E6ECE3] text-[#3B5235] border-[#CDD9C8]'
+      },
+      Columbina: {
+        dot: 'bg-[#4E747B]',
+        pill: 'bg-[#E3ECEE] text-[#345359] border-[#C8D8DC]'
+      },
+      Illuga: {
+        dot: 'bg-[#A15843]',
+        pill: 'bg-[#F3E3DE] text-[#753928] border-[#E1C7BF]'
+      }
+    };
+
+    let completedIds = new Set();
+    let activeFilter = 'Semua';
+    let hideDone = false;
+    let resetArmed = false;
+    let resetTimer = null;
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            completedIds = new Set(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal membaca data penyimpanan lokal:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedIds]));
+      } catch (e) {
+        console.warn('Gagal menyimpan data ke penyimpanan lokal:', e);
+      }
+    }
+
+    function updateProgressUI() {
+      const total = TASKS.length;
+      const done = completedIds.size;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressCount').textContent = `${done} dari ${total} beres`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+    }
+
+    function renderFilterPills() {
+      const container = document.getElementById('characterFilterBar');
+
+      container.innerHTML = CHAR_FILTERS.map((char) => {
+        const isActive = activeFilter === char;
+        const count = char === 'Semua'
+          ? TASKS.length
+          : TASKS.filter((item) => item.char === char).length;
+
+        const label = `${char} (${count})`;
+
+        const styleClass = isActive
+          ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] border-[var(--color-primary)]'
+          : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] border-[var(--color-border-hairline)]';
+
+        const dotMarkup = char !== 'Semua'
+          ? `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-[#FBF7F2]' : CHAR_BADGE_STYLES[char].dot}"></span>`
+          : '';
+
+        return `
+          <button
+            type="button"
+            data-char="${char}"
+            class="filter-pill min-h-[44px] px-4 rounded-full border text-xs font-semibold inline-flex items-center gap-2 shrink-0 transition duration-150 ease-out cursor-pointer ${styleClass}"
+          >
+            ${dotMarkup}
+            <span>${label}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.dataset.char;
+          renderFilterPills();
+          renderTaskList();
+        });
+      });
+    }
+
+    function renderTaskList() {
+      const listEl = document.getElementById('taskListContainer');
+      const emptyEl = document.getElementById('emptyStateBox');
+
+      const filtered = TASKS.filter((task) => {
+        const matchesChar = activeFilter === 'Semua' || task.char === activeFilter;
+        const matchesHide = !hideDone || !completedIds.has(task.id);
+        return matchesChar && matchesHide;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map((task) => {
+        const isDone = completedIds.has(task.id);
+        const stepNum = String(task.id).padStart(2, '0');
+        const charStyle = CHAR_BADGE_STYLES[task.char];
+
+        const cardClasses = isDone
+          ? 'bg-[var(--color-success-tint)]/55 border-[var(--color-success)]/30 opacity-80'
+          : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)] border-[var(--color-border-hairline)]';
+
+        const boxClasses = isDone
+          ? 'bg-[var(--color-success)] border-[var(--color-success)] text-[#FBF7F2]'
+          : 'bg-[var(--color-surface-elevated)] border-[#CBB8A3] text-transparent group-hover:border-[var(--color-primary)]';
+
+        const titleClasses = isDone
+          ? 'line-through text-[var(--color-text-muted)]'
+          : 'text-[var(--color-text-primary)]';
+
+        return `
+          <article
+            role="checkbox"
+            aria-checked="${isDone}"
+            tabindex="0"
+            data-id="${task.id}"
+            class="task-card group cursor-pointer select-none rounded-[16px] border p-4 flex items-start gap-3.5 ${cardClasses}"
+          >
+            <!-- Min 44x44px touch target wrapper -->
+            <div class="w-11 h-11 -m-2 flex items-center justify-center shrink-0">
+              <div class="checkbox-box w-6 h-6 rounded-[8px] border-2 flex items-center justify-center ${boxClasses}">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </div>
+            </div>
+
+            <!-- Task Content -->
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-[8px] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] border border-[var(--color-border-hairline)] tabular-nums">
+                  ${stepNum}
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${charStyle.pill}">
+                  <span class="w-1.5 h-1.5 rounded-full ${charStyle.dot}"></span>
+                  ${task.char}
+                </span>
+              </div>
+
+              <h2 class="text-sm sm:text-[15px] font-bold leading-[1.35] ${titleClasses}">
+                ${task.title}
+              </h2>
+
+              <p class="text-xs sm:text-[13px] text-[var(--color-text-muted)] mt-1 leading-[1.5]">
+                ${task.note}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+
+      listEl.querySelectorAll('.task-card').forEach((card) => {
+        const handleToggle = () => {
+          const id = Number(card.dataset.id);
+          if (completedIds.has(id)) {
+            completedIds.delete(id);
+          } else {
+            completedIds.add(id);
+          }
+          saveProgress();
+          updateProgressUI();
+          renderTaskList();
+        };
+
+        card.addEventListener('click', handleToggle);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            handleToggle();
+          }
+        });
+      });
+    }
+
+    function disarmResetButton() {
+      const resetBtn = document.getElementById('resetBtn');
+      const resetLabel = document.getElementById('resetLabel');
+
+      resetArmed = false;
+      clearTimeout(resetTimer);
+
+      resetBtn.classList.remove('bg-[var(--color-primary)]', 'text-[var(--color-on-primary)]', 'border-[var(--color-primary)]');
+      resetBtn.classList.add('bg-[var(--color-surface)]', 'text-[var(--color-text-muted)]', 'border-[var(--color-border-hairline)]');
+      resetLabel.textContent = 'Reset centang';
+    }
+
+    function setupControls() {
+      const hideBtn = document.getElementById('hideCompletedBtn');
+      const hideLabel = document.getElementById('hideCompletedLabel');
+
+      hideBtn.addEventListener('click', () => {
+        hideDone = !hideDone;
+        hideBtn.setAttribute('aria-pressed', String(hideDone));
+
+        const oldIcon = hideBtn.querySelector('svg');
+        if (oldIcon) oldIcon.remove();
+
+        if (hideDone) {
+          hideBtn.classList.remove('bg-[var(--color-surface)]', 'text-[var(--color-text-muted)]', 'border-[var(--color-border-hairline)]');
+          hideBtn.classList.add('bg-[var(--color-primary)]', 'text-[var(--color-on-primary)]', 'border-[var(--color-primary)]');
+          hideLabel.textContent = 'Tampilkan yang beres';
+          hideBtn.insertAdjacentHTML('afterbegin', '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i>');
+        } else {
+          hideBtn.classList.add('bg-[var(--color-surface)]', 'text-[var(--color-text-muted)]', 'border-[var(--color-border-hairline)]');
+          hideBtn.classList.remove('bg-[var(--color-primary)]', 'text-[var(--color-on-primary)]', 'border-[var(--color-primary)]');
+          hideLabel.textContent = 'Sembunyikan yang beres';
+          hideBtn.insertAdjacentHTML('afterbegin', '<i data-lucide="eye" class="w-3.5 h-3.5"></i>');
+        }
+
+        lucide.createIcons();
+        renderTaskList();
+      });
+
+      const resetBtn = document.getElementById('resetBtn');
+      const resetLabel = document.getElementById('resetLabel');
+
+      resetBtn.addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.classList.remove('bg-[var(--color-surface)]', 'text-[var(--color-text-muted)]', 'border-[var(--color-border-hairline)]');
+          resetBtn.classList.add('bg-[var(--color-primary)]', 'text-[var(--color-on-primary)]', 'border-[var(--color-primary)]');
+          resetLabel.textContent = 'Klik lagi buat reset';
+
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            disarmResetButton();
+          }, 3000);
+        } else {
+          completedIds.clear();
+          saveProgress();
+          updateProgressUI();
+          renderTaskList();
+          disarmResetButton();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      setupControls();
+      renderFilterPills();
+      updateProgressUI();
+      renderTaskList();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
